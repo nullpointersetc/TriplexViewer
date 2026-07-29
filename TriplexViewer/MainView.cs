@@ -1,159 +1,331 @@
-#region class MainViewer
-#pragma warning disable IDE0130
-using System.Drawing.Text;
-using Description = System.ComponentModel.DescriptionAttribute;
-using STAThreadAttrib = System.STAThreadAttribute;
+﻿#region "MainView.cs"
 
-namespace NullPointersEtc.TriplexView;
+namespace NullPointersEtc.TriplexViewer;
 
-public class MainViewer : System.Windows.Forms.Form
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
+using System.Windows.Shapes;
+
+public class MainView : System.Windows.Application
 {
-    [Description("The main entry point for the application"),
-    STAThreadAttrib]
-    static void Main()
+    [System.@STAThreadAttribute]
+    public static void Main()
     {
-        ApplicationConfiguration.Initialize();
-        Application.Run(new MainViewer());
+        var app = new MainView();
+        app.Run(new MainWindow());
     }
-
-
-    public MainViewer()
-    {
-        System.Windows.Forms.RadioButton radio1 = new()
-        {
-            Text = "Scene 1"
-        };
-
-        System.Windows.Forms.RadioButton radio2 = new()
-        {
-            Text = "Scene 2"
-        };
-
-        System.Windows.Forms.RadioButton radio3 = new()
-        {
-            Text = "Scene 3"
-        };
-
-        System.Windows.Forms.RadioButton radio4 = new()
-        {
-            Text = "Scene 4"
-        };
-
-        System.Windows.Forms.RadioButton radio5 = new()
-        {
-            Text = "Scene 5"
-        };
-
-        System.Windows.Forms.RadioButton radio6 = new()
-        {
-            Text = "Scene 6"
-        };
-
-        System.Windows.Forms.RadioButton radio7 = new()
-        {
-            Text = "Scene 7"
-        };
-
-        System.Windows.Forms.RadioButton radio8 = new()
-        {
-            Text = "Scene 8"
-        };
-
-        imagePanel = new System.Windows.Forms.FlowLayoutPanel
-        {
-            Size = new Size(width: 150, height: 100),
-            MinimumSize = new Size(width: 100, height: 1),
-            MaximumSize = new Size(width: short.MaxValue, height: short.MaxValue),
-            Dock = DockStyle.Fill,
-            AutoScroll = true,
-            AutoSize = false,
-            FlowDirection = FlowDirection.TopDown
-        };
-
-        imagePanel.Controls.Add(radio1);
-        imagePanel.Controls.Add(radio2);
-        imagePanel.Controls.Add(radio3);
-        imagePanel.Controls.Add(radio4);
-        imagePanel.Controls.Add(radio5);
-        imagePanel.Controls.Add(radio6);
-        imagePanel.Controls.Add(radio7);
-        imagePanel.Controls.Add(radio8);
-
-        imageGroup = new System.Windows.Forms.GroupBox
-        {
-            Size = new Size(width: 150, height: 150),
-            MinimumSize = new Size(width: 150, height: 1),
-            MaximumSize = new Size(width: short.MaxValue, height: short.MaxValue),
-            Text = "Scenes",
-            Dock = DockStyle.Top,
-            AutoSize = false
-        };
-
-        imageGroup.Controls.Add(imagePanel);
-
-        parametersPanel = new System.Windows.Forms.FlowLayoutPanel
-        {
-            Size = new Size(width: 100, height: 300),
-            MinimumSize = new Size(width: 100, height: 1),
-            MaximumSize = new Size(width: short.MaxValue, height: short.MaxValue),
-            Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.LeftToRight,
-            AutoSize = false
-        };
-
-        System.Windows.Forms.Label label0 = new() { Width = 100, Text = "Point 0:" };
-        System.Windows.Forms.Label label1 = new() { Width = 20, Text = "X=" };
-        System.Windows.Forms.TextBox textBox1 = new() { Width = 20 };
-        System.Windows.Forms.Label label2 = new() { Width = 20, Text = "Y=" };
-        System.Windows.Forms.TextBox textBox2 = new() { Width = 20 };
-        System.Windows.Forms.Label label3 = new() { Width = 20, Text = "Z=" };
-        System.Windows.Forms.TextBox textBox3 = new() { Width = 20 };
-
-        parametersPanel.Controls.Add(label0);
-        parametersPanel.Controls.Add(label1);
-        parametersPanel.Controls.Add(textBox1);
-        parametersPanel.Controls.Add(label2);
-        parametersPanel.Controls.Add(textBox2);
-        parametersPanel.Controls.Add(label3);
-        parametersPanel.Controls.Add(textBox3);
-
-        parametersGroup = new System.Windows.Forms.GroupBox
-        {
-            Size = new Size(width: 100, height: 300),
-            MinimumSize = new Size(width: 100, height: 100),
-            MaximumSize = new Size(width: short.MaxValue, height: short.MaxValue),
-            AutoSize = false,
-            Text = "Parameters",
-            Dock = DockStyle.Bottom
-        };
-
-        parametersGroup.Controls.Add(parametersPanel);
-
-        controlPanel = new System.Windows.Forms.Panel
-        {
-            Size = new Size(width: 300, height: 300),
-            MinimumSize = new Size(width: 300, height: 1),
-            MaximumSize = new Size(width: 300, height: short.MaxValue),
-            AutoSize = false,
-            Dock = DockStyle.Right,
-        };
-
-        controlPanel.Controls.Add(imageGroup);
-        controlPanel.Controls.Add(parametersGroup);
-
-        AutoScaleDimensions = new SizeF(width: 8F, height: 20F);
-        AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(width: 800, height: 450);
-        Controls.Add(controlPanel);
-        Name = "MainViewer";
-        Text = "Triplex Viewer Test Program";
-        ResumeLayout(performLayout: true);
-    }
-
-    private readonly System.Windows.Forms.Panel controlPanel;
-    private readonly System.Windows.Forms.GroupBox imageGroup;
-    private readonly System.Windows.Forms.FlowLayoutPanel imagePanel;
-    private readonly System.Windows.Forms.GroupBox parametersGroup;
-    private readonly System.Windows.Forms.FlowLayoutPanel parametersPanel;
 }
-#endregion class MainViewer
+
+
+
+public class MainWindow : Window
+{
+    private readonly Viewport3D _viewport;
+    private readonly PerspectiveCamera _camera;
+
+    private readonly Model3DGroup _sceneGroup = new();
+    private readonly AxisAngleRotation3D _yawRotation = new(new Vector3D(0, 1, 0), -20);
+    private readonly AxisAngleRotation3D _pitchRotation = new(new Vector3D(1, 0, 0), -12);
+
+    private Point _lastMousePos;
+    private bool _isDragging;
+    private double _cameraDistance;
+    private Vector3D _cameraDirection;
+    private readonly Point3D _lookAt = new(0, 2, 0);
+
+    public MainWindow()
+    {
+        Title = "3D House in Sunlight";
+        Width = 1000;
+        Height = 700;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+        // Root grid
+        var root = new Grid();
+        Content = root;
+
+        // Background gradient
+        root.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(0, 1),
+            GradientStops =
+                {
+                    new GradientStop((Color)ColorConverter.ConvertFromString("#FF3E8FD4"), 0),
+                    new GradientStop((Color)ColorConverter.ConvertFromString("#FFBFE3F7"), 0.55),
+                    new GradientStop((Color)ColorConverter.ConvertFromString("#FFF6E3AE"), 1)
+                }
+        };
+
+        // Decorative sun canvas
+        var canvas = new Canvas { IsHitTestVisible = false };
+        root.Children.Add(canvas);
+
+        var glow = new Ellipse
+        {
+            Width = 260,
+            Height = 260,
+            Opacity = 0.55,
+            Fill = new RadialGradientBrush
+            {
+                GradientStops =
+                    {
+                        new GradientStop((Color)ColorConverter.ConvertFromString("#FFFFF6C8"), 0),
+                        new GradientStop((Color)ColorConverter.ConvertFromString("#00FFF6C8"), 1)
+                    }
+            }
+        };
+        Canvas.SetLeft(glow, 680);
+        Canvas.SetTop(glow, 10);
+        canvas.Children.Add(glow);
+
+        var sun = new Ellipse
+        {
+            Width = 72,
+            Height = 72,
+            Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFF6C0")),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = (Color)ColorConverter.ConvertFromString("#FFFFE9A0"),
+                BlurRadius = 40,
+                ShadowDepth = 0,
+                Opacity = 0.9
+            }
+        };
+        Canvas.SetLeft(sun, 784);
+        Canvas.SetTop(sun, 114);
+        canvas.Children.Add(sun);
+
+        // 3D viewport
+        _viewport = new Viewport3D();
+        root.Children.Add(_viewport);
+
+        _viewport.MouseLeftButtonDown += Viewport_MouseLeftButtonDown;
+        _viewport.MouseLeftButtonUp += Viewport_MouseLeftButtonUp;
+        _viewport.MouseMove += Viewport_MouseMove;
+        _viewport.MouseWheel += Viewport_MouseWheel;
+
+        // Camera
+        _camera = new PerspectiveCamera
+        {
+            Position = new Point3D(9, 6, 11),
+            LookDirection = new Vector3D(-9, -4, -11),
+            UpDirection = new Vector3D(0, 1, 0),
+            FieldOfView = 45
+        };
+        _viewport.Camera = _camera;
+
+        // Build 3D scene
+        BuildScene();
+
+        var transformGroup = new Transform3DGroup();
+        transformGroup.Children.Add(new RotateTransform3D(_pitchRotation));
+        transformGroup.Children.Add(new RotateTransform3D(_yawRotation));
+
+        var modelVisual = new ModelVisual3D
+        {
+            Content = _sceneGroup,
+            Transform = transformGroup
+        };
+        _viewport.Children.Add(modelVisual);
+
+        // Camera orbit setup
+        var camPos = _camera.Position;
+        _cameraDirection = _lookAt - camPos;
+        _cameraDistance = _cameraDirection.Length;
+        _cameraDirection.Normalize();
+
+        // Bottom text
+        var hint = new TextBlock
+        {
+            Text = "Drag to rotate  ?  Scroll to zoom",
+            Foreground = new SolidColorBrush(Color.FromArgb(0x88, 0, 0, 0)),
+            FontSize = 13,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 0, 14)
+        };
+        root.Children.Add(hint);
+    }
+
+
+    private void BuildScene()
+    {
+        // --- Lighting: warm directional "sun" plus cool ambient/fill light ---
+        _sceneGroup.Children.Add(new AmbientLight(Color.FromRgb(70, 80, 100)));
+        _sceneGroup.Children.Add(new DirectionalLight(
+            Color.FromRgb(255, 244, 214), new Vector3D(-0.55, -0.85, -0.4)));
+        _sceneGroup.Children.Add(new DirectionalLight(
+            Color.FromRgb(70, 85, 120), new Vector3D(0.6, 0.3, 0.7)));
+
+        // --- Ground ---
+        var groundMesh = new MeshGeometry3D();
+        AddQuad(groundMesh,
+            new Point3D(-20, -0.01, -20), new Point3D(-20, -0.01, 20),
+            new Point3D(20, -0.01, 20), new Point3D(20, -0.01, -20));
+        _sceneGroup.Children.Add(new GeometryModel3D(
+            groundMesh, new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(94, 145, 73)))));
+
+        // --- Walls (main house box) ---
+        var wallMesh = new MeshGeometry3D();
+        AddBox(wallMesh, -3, 3, 0, 3, -2, 2);
+        var wallMaterial = new MaterialGroup();
+        wallMaterial.Children.Add(new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(230, 214, 178))));
+        wallMaterial.Children.Add(new SpecularMaterial(new SolidColorBrush(Color.FromRgb(35, 35, 35)), 8));
+        _sceneGroup.Children.Add(new GeometryModel3D(wallMesh, wallMaterial));
+
+        // --- Gable roof ---
+        var roofMesh = new MeshGeometry3D();
+        var ridgeLeft = new Point3D(-3.3, 5, 0);
+        var ridgeRight = new Point3D(3.3, 5, 0);
+        var eaveLeftFront = new Point3D(-3.3, 3, 2.3);
+        var eaveRightFront = new Point3D(3.3, 3, 2.3);
+        var eaveLeftBack = new Point3D(-3.3, 3, -2.3);
+        var eaveRightBack = new Point3D(3.3, 3, -2.3);
+
+        AddQuad(roofMesh, ridgeLeft, eaveLeftFront, eaveRightFront, ridgeRight);   // sun-facing slope
+        AddQuad(roofMesh, ridgeRight, eaveRightBack, eaveLeftBack, ridgeLeft);      // back slope
+        AddTriangle(roofMesh, new Point3D(-3, 3, -2), new Point3D(-3, 3, 2), new Point3D(-3, 5, 0)); // left gable
+        AddTriangle(roofMesh, new Point3D(3, 3, 2), new Point3D(3, 3, -2), new Point3D(3, 5, 0));    // right gable
+
+        _sceneGroup.Children.Add(new GeometryModel3D(
+            roofMesh, new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(139, 58, 45)))));
+
+        // --- Chimney ---
+        var chimneyMesh = new MeshGeometry3D();
+        AddBox(chimneyMesh, 1.0, 1.5, 3.6, 6.2, 0.2, 0.7);
+        _sceneGroup.Children.Add(new GeometryModel3D(
+            chimneyMesh, new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(120, 80, 70)))));
+
+        // --- Door (front, sun-facing wall) ---
+        var doorMesh = new MeshGeometry3D();
+        AddQuad(doorMesh,
+            new Point3D(-0.5, 0, 2.02), new Point3D(0.5, 0, 2.02),
+            new Point3D(0.5, 1.7, 2.02), new Point3D(-0.5, 1.7, 2.02));
+        _sceneGroup.Children.Add(new GeometryModel3D(
+            doorMesh, new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(90, 55, 35)))));
+
+        // --- Windows ---
+        var windowMaterial = new MaterialGroup();
+        windowMaterial.Children.Add(new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(170, 215, 235))));
+        windowMaterial.Children.Add(new EmissiveMaterial(new SolidColorBrush(Color.FromRgb(70, 65, 30))));
+
+        var window1 = new MeshGeometry3D();
+        AddQuad(window1,
+            new Point3D(-2.2, 1.2, 2.02), new Point3D(-1.3, 1.2, 2.02),
+            new Point3D(-1.3, 2.1, 2.02), new Point3D(-2.2, 2.1, 2.02));
+        _sceneGroup.Children.Add(new GeometryModel3D(window1, windowMaterial));
+
+        var window2 = new MeshGeometry3D();
+        AddQuad(window2,
+            new Point3D(1.3, 1.2, 2.02), new Point3D(2.2, 1.2, 2.02),
+            new Point3D(2.2, 2.1, 2.02), new Point3D(1.3, 2.1, 2.02));
+        _sceneGroup.Children.Add(new GeometryModel3D(window2, windowMaterial));
+
+        var sideWindow = new MeshGeometry3D();
+        AddQuad(sideWindow,
+            new Point3D(3.01, 1.3, -0.6), new Point3D(3.01, 1.3, 0.4),
+            new Point3D(3.01, 2.1, 0.4), new Point3D(3.01, 2.1, -0.6));
+        _sceneGroup.Children.Add(new GeometryModel3D(sideWindow, windowMaterial));
+    }
+
+    // --- Mesh-building helpers -------------------------------------------------
+
+    private static void AddQuad(MeshGeometry3D mesh, Point3D p0, Point3D p1, Point3D p2, Point3D p3)
+    {
+        int i = mesh.Positions.Count;
+        mesh.Positions.Add(p0);
+        mesh.Positions.Add(p1);
+        mesh.Positions.Add(p2);
+        mesh.Positions.Add(p3);
+
+        var normal = CalculateNormal(p0, p1, p2);
+        for (int n = 0; n < 4; n++) mesh.Normals.Add(normal);
+
+        mesh.TriangleIndices.Add(i);
+        mesh.TriangleIndices.Add(i + 1);
+        mesh.TriangleIndices.Add(i + 2);
+        mesh.TriangleIndices.Add(i);
+        mesh.TriangleIndices.Add(i + 2);
+        mesh.TriangleIndices.Add(i + 3);
+    }
+
+    private static void AddTriangle(MeshGeometry3D mesh, Point3D p0, Point3D p1, Point3D p2)
+    {
+        int i = mesh.Positions.Count;
+        mesh.Positions.Add(p0);
+        mesh.Positions.Add(p1);
+        mesh.Positions.Add(p2);
+
+        var normal = CalculateNormal(p0, p1, p2);
+        for (int n = 0; n < 3; n++) mesh.Normals.Add(normal);
+
+        mesh.TriangleIndices.Add(i);
+        mesh.TriangleIndices.Add(i + 1);
+        mesh.TriangleIndices.Add(i + 2);
+    }
+
+    private static Vector3D CalculateNormal(Point3D p0, Point3D p1, Point3D p2)
+    {
+        var v1 = p1 - p0;
+        var v2 = p2 - p0;
+        var n = Vector3D.CrossProduct(v1, v2);
+        n.Normalize();
+        return n;
+    }
+
+    // Axis-aligned box, all faces outward-facing except the (hidden) bottom.
+    private static void AddBox(MeshGeometry3D mesh, double xMin, double xMax, double yMin, double yMax, double zMin, double zMax)
+    {
+        var a = new Point3D(xMin, yMin, zMin);
+        var b = new Point3D(xMax, yMin, zMin);
+        var c = new Point3D(xMax, yMin, zMax);
+        var d = new Point3D(xMin, yMin, zMax);
+        var e = new Point3D(xMin, yMax, zMin);
+        var f = new Point3D(xMax, yMax, zMin);
+        var g = new Point3D(xMax, yMax, zMax);
+        var h = new Point3D(xMin, yMax, zMax);
+
+        AddQuad(mesh, d, c, g, h); // front  (+z)
+        AddQuad(mesh, b, a, e, f); // back   (-z)
+        AddQuad(mesh, c, b, f, g); // right  (+x)
+        AddQuad(mesh, a, d, h, e); // left   (-x)
+        AddQuad(mesh, e, h, g, f); // top    (+y)
+    }
+
+    // Mouse handlers (copied exactly from your code-behind)
+    private void Viewport_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _isDragging = true;
+        _lastMousePos = e.GetPosition(_viewport);
+        _viewport.CaptureMouse();
+    }
+
+    private void Viewport_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        _isDragging = false;
+        _viewport.ReleaseMouseCapture();
+    }
+
+    private void Viewport_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_isDragging) return;
+
+        var pos = e.GetPosition(_viewport);
+        var delta = pos - _lastMousePos;
+        _lastMousePos = pos;
+
+        _yawRotation.Angle -= delta.X * 0.4;
+        _pitchRotation.Angle = Math.Max(-80, Math.Min(80, _pitchRotation.Angle - delta.Y * 0.4));
+    }
+
+    private void Viewport_MouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        _cameraDistance = Math.Max(5, Math.Min(35, _cameraDistance - e.Delta * 0.01));
+        _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
+    }
+}
+#endregion "MainView.cs"
