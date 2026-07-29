@@ -9,6 +9,9 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 
+using Point3D_t = System.Windows.Media.Media3D.Point3D;
+using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
+
 public class MainView : System.Windows.Application
 {
     [System.@STAThreadAttribute]
@@ -242,7 +245,7 @@ public class MainWindow : Window
         mesh.Positions.Add(p2);
         mesh.Positions.Add(p3);
 
-        var normal = CalculateNormal(p0, p1, p2);
+        var normal = Normal(firstCCW: p0, secondCCW: p1, thirdCCW: p2);
         for (int n = 0; n < 4; n++) mesh.Normals.Add(normal);
 
         mesh.TriangleIndices.Add(i);
@@ -260,7 +263,7 @@ public class MainWindow : Window
         mesh.Positions.Add(p1);
         mesh.Positions.Add(p2);
 
-        var normal = CalculateNormal(p0, p1, p2);
+        var normal = Normal(firstCCW: p0, secondCCW: p1, thirdCCW: p2);
         for (int n = 0; n < 3; n++) mesh.Normals.Add(normal);
 
         mesh.TriangleIndices.Add(i);
@@ -268,11 +271,13 @@ public class MainWindow : Window
         mesh.TriangleIndices.Add(i + 2);
     }
 
-    private static Vector3D CalculateNormal(Point3D p0, Point3D p1, Point3D p2)
+    private static Vector3D_t Normal(
+        Point3D_t firstCCW,
+        Point3D_t secondCCW, Point3D_t thirdCCW)
     {
-        var v1 = p1 - p0;
-        var v2 = p2 - p0;
-        var n = Vector3D.CrossProduct(v1, v2);
+        Vector3D_t v1 = secondCCW - firstCCW;
+        Vector3D_t v2 = thirdCCW - firstCCW;
+        Vector3D_t n = Vector3D_t.CrossProduct(v1, v2);
         n.Normalize();
         return n;
     }
