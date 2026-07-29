@@ -1,0 +1,77 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build TriplexViewer.slnx",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "build",
+                "TriplexViewer.slnx",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Build TriplexViewer.csproj",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "build",
+                "TriplexViewer.slnx",
+                "--project",
+                "TriplexViewer\\TriplexViewer.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Build and run TriplexViewer.slnx",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "run",
+                "TriplexViewer.slnx",
+                "--project",
+                "TriplexViewer\\TriplexViewer.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "group": "none",
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Build and run TriplexViewer.csproj",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "run",
+                "TriplexViewer.slnx",
+                "--project",
+                "TriplexViewer\\TriplexViewer.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "group": "none",
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}
