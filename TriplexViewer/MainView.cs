@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 
+using MeshGeometry_t = System.Windows.Media.Media3D.MeshGeometry3D;
 using Point3D_t = System.Windows.Media.Media3D.Point3D;
 using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
 
@@ -191,8 +192,16 @@ public class MainWindow : Window
 
         AddQuad(roofMesh, ridgeLeft, eaveLeftFront, eaveRightFront, ridgeRight);   // sun-facing slope
         AddQuad(roofMesh, ridgeRight, eaveRightBack, eaveLeftBack, ridgeLeft);      // back slope
-        AddTriangle(roofMesh, new Point3D(-3, 3, -2), new Point3D(-3, 3, 2), new Point3D(-3, 5, 0)); // left gable
-        AddTriangle(roofMesh, new Point3D(3, 3, 2), new Point3D(3, 3, -2), new Point3D(3, 5, 0));    // right gable
+
+        AddTriangle(roofMesh,
+            firstCCW: new Point3D_t(x: -3.0, y: 3.0, z: -2.0),
+            secondCCW: new Point3D_t(x: -3.0, y: 3.0, z: 2.0),
+            thirdCCW: new Point3D_t(x: -3.0, y: 5.0, z: 0.0)); // left gable
+
+        AddTriangle(roofMesh,
+            firstCCW: new Point3D_t(x: -3.0, y: 3.0, z: 2.0),
+            secondCCW: new Point3D_t(x: 3.0, y: 3.0, z: -2.0),
+            thirdCCW: new Point3D_t(x: 3.0, y: 5.0, z: 0.0));    // right gable
 
         _sceneGroup.Children.Add(new GeometryModel3D(
             roofMesh, new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(139, 58, 45)))));
@@ -256,19 +265,29 @@ public class MainWindow : Window
         mesh.TriangleIndices.Add(i + 3);
     }
 
-    private static void AddTriangle(MeshGeometry3D mesh, Point3D p0, Point3D p1, Point3D p2)
+    private static void AddTriangle(
+        MeshGeometry_t mesh, Point3D_t firstCCW,
+        Point3D_t secondCCW, Point3D_t thirdCCW)
     {
-        int i = mesh.Positions.Count;
-        mesh.Positions.Add(p0);
-        mesh.Positions.Add(p1);
-        mesh.Positions.Add(p2);
+        Vector3D_t normal = Normal(
+            firstCCW: firstCCW,
+            secondCCW: secondCCW, thirdCCW: thirdCCW);
 
-        var normal = Normal(firstCCW: p0, secondCCW: p1, thirdCCW: p2);
-        for (int n = 0; n < 3; n++) mesh.Normals.Add(normal);
+        int firstIndex = mesh.Positions.Count;
+        mesh.Positions.Add(firstCCW);
+        mesh.Normals.Add(normal);
 
-        mesh.TriangleIndices.Add(i);
-        mesh.TriangleIndices.Add(i + 1);
-        mesh.TriangleIndices.Add(i + 2);
+        int secondIndex = firstIndex + 1;
+        mesh.Positions.Add(secondCCW);
+        mesh.Normals.Add(normal);
+
+        int thirdIndex = firstIndex + 2;
+        mesh.Positions.Add(thirdCCW);
+        mesh.Normals.Add(normal);
+
+        mesh.TriangleIndices.Add(firstIndex);
+        mesh.TriangleIndices.Add(secondIndex);
+        mesh.TriangleIndices.Add(thirdIndex);
     }
 
     private static Vector3D_t Normal(
