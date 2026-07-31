@@ -9,6 +9,8 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 
+using PerspectiveCamera_t = System.Windows.Media.Media3D.PerspectiveCamera;
+
 using Point3D_t = System.Windows.Media.Media3D.Point3D;
 using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
 using MeshGeometry3D_t = System.Windows.Media.Media3D.MeshGeometry3D;
@@ -25,7 +27,7 @@ public class MainView : System.Windows.Application
 
 
 
-public class MainWindow : Window
+public class MainWindow : System.Windows.Window
 {
     private readonly Viewport3D _viewport;
     private readonly PerspectiveCamera _camera;
@@ -113,13 +115,7 @@ public class MainWindow : Window
         _viewport.MouseWheel += Viewport_MouseWheel;
 
         // Camera
-        _camera = new PerspectiveCamera
-        {
-            Position = new Point3D(9, 6, 11),
-            LookDirection = new Vector3D(-9, -4, -11),
-            UpDirection = new Vector3D(0, 1, 0),
-            FieldOfView = 45
-        };
+        _camera = NewPerspectiveCamera();
         _viewport.Camera = _camera;
 
         // Build 3D scene
@@ -155,6 +151,15 @@ public class MainWindow : Window
         root.Children.Add(hint);
     }
 
+
+    private static PerspectiveCamera_t NewPerspectiveCamera()
+        => new()
+        {
+            Position = new Point3D_t(x: 9, y: 6, z: 11),
+            LookDirection = new Vector3D_t(x: -9, y: -4, z: -11),
+            UpDirection = new Vector3D_t(x: 0, y: 1, z: 0),
+            FieldOfView = 45
+        };
 
     private void BuildScene()
     {
@@ -243,10 +248,10 @@ public class MainWindow : Window
 
         var sideWindow = new MeshGeometry3D();
         AddQuad(sideWindow,
-            firstCCW:new Point3D_t(3.01, 2.1, -0.6),
-            secondCCW:new Point3D_t(3.01, 2.1, 0.4),
-            thirdCCW:new Point3D_t(3.01, 1.3, 0.4),
-            fourthCCW:new Point3D_t(3.01, 1.3, -0.6));
+            firstCCW: new Point3D_t(3.01, 2.1, -0.6),
+            secondCCW: new Point3D_t(3.01, 2.1, 0.4),
+            thirdCCW: new Point3D_t(3.01, 1.3, 0.4),
+            fourthCCW: new Point3D_t(3.01, 1.3, -0.6));
         _sceneGroup.Children.Add(new GeometryModel3D(sideWindow, windowMaterial));
     }
 
