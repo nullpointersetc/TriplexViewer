@@ -10,6 +10,10 @@ using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 
 using PerspectiveCamera_t = System.Windows.Media.Media3D.PerspectiveCamera;
+using AxisAngleRotation3D_t = System.Windows.Media.Media3D.AxisAngleRotation3D;
+using Transform3DGroup_t = System.Windows.Media.Media3D.Transform3DGroup;
+using Transform3DCollection_t = System.Windows.Media.Media3D.Transform3DCollection;
+using RotateTransform3D_t = System.Windows.Media.Media3D.RotateTransform3D;
 
 using Point3D_t = System.Windows.Media.Media3D.Point3D;
 using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
@@ -33,8 +37,10 @@ public class MainWindow : System.Windows.Window
     private readonly PerspectiveCamera_t _camera;
 
     private readonly Model3DGroup _sceneGroup = new();
-    private readonly AxisAngleRotation3D _yawRotation = new(new Vector3D(0, 1, 0), -20);
-    private readonly AxisAngleRotation3D _pitchRotation = new(new Vector3D(1, 0, 0), -12);
+    private readonly AxisAngleRotation3D_t _yawRotation
+        = new(new Vector3D_t(x:0, y:1, z:0), angle: -20);
+    private readonly AxisAngleRotation3D_t _pitchRotation
+        = new(new Vector3D_t(x:1, y:0, z:0), angle: -12);
 
     private Point _lastMousePos;
     private bool _isDragging;
@@ -121,14 +127,11 @@ public class MainWindow : System.Windows.Window
         // Build 3D scene
         BuildScene();
 
-        var transformGroup = new Transform3DGroup();
-        transformGroup.Children.Add(new RotateTransform3D(_pitchRotation));
-        transformGroup.Children.Add(new RotateTransform3D(_yawRotation));
-
         var modelVisual = new ModelVisual3D
         {
             Content = _sceneGroup,
-            Transform = transformGroup
+            Transform = NewTransform3DGroup(
+                pitch: _pitchRotation, yaw: _yawRotation)
         };
         _viewport.Children.Add(modelVisual);
 
@@ -159,6 +162,18 @@ public class MainWindow : System.Windows.Window
             LookDirection = new Vector3D_t(x: -9, y: -4, z: -11),
             UpDirection = new Vector3D_t(x: 0, y: 1, z: 0),
             FieldOfView = 45
+        };
+
+    private static Transform3DGroup_t NewTransform3DGroup(
+        AxisAngleRotation3D_t pitch,
+        AxisAngleRotation3D_t yaw)
+        => new Transform3DGroup_t()
+        {
+            Children = new Transform3DCollection_t
+            {
+                new RotateTransform3D_t(pitch),
+                new RotateTransform3D_t(yaw)
+            }
         };
 
     private void BuildScene()
