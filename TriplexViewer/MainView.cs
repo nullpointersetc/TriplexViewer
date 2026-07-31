@@ -30,7 +30,7 @@ public class MainView : System.Windows.Application
 public class MainWindow : System.Windows.Window
 {
     private readonly Viewport3D _viewport;
-    private readonly PerspectiveCamera _camera;
+    private readonly PerspectiveCamera_t _camera;
 
     private readonly Model3DGroup _sceneGroup = new();
     private readonly AxisAngleRotation3D _yawRotation = new(new Vector3D(0, 1, 0), -20);
