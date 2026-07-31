@@ -250,23 +250,36 @@ public class MainWindow : Window
 
     // --- Mesh-building helpers -------------------------------------------------
 
-    private static void AddQuad(MeshGeometry3D mesh, Point3D p0, Point3D p1, Point3D p2, Point3D p3)
+    private static void AddQuad(
+        MeshGeometry3D_t mesh,
+        Point3D_t firstCCW, Point3D_t secondCCW,
+        Point3D_t thirdCCW, Point3D_t fourthCCW)
     {
-        int i = mesh.Positions.Count;
-        mesh.Positions.Add(p0);
-        mesh.Positions.Add(p1);
-        mesh.Positions.Add(p2);
-        mesh.Positions.Add(p3);
+        Vector3D_t normal = Normal(firstCCW, secondCCW, thirdCCW);
 
-        var normal = Normal(firstCCW: p0, secondCCW: p1, thirdCCW: p2);
-        for (int n = 0; n < 4; n++) mesh.Normals.Add(normal);
+        int firstIndex = mesh.Positions.Count;
+        mesh.Positions.Add(firstCCW);
+        mesh.Normals.Add(normal);
 
-        mesh.TriangleIndices.Add(i);
-        mesh.TriangleIndices.Add(i + 1);
-        mesh.TriangleIndices.Add(i + 2);
-        mesh.TriangleIndices.Add(i);
-        mesh.TriangleIndices.Add(i + 2);
-        mesh.TriangleIndices.Add(i + 3);
+        int secondIndex = firstIndex + 1;
+        mesh.Positions.Add(secondCCW);
+        mesh.Normals.Add(normal);
+
+        int thirdIndex = firstIndex + 2;
+        mesh.Positions.Add(thirdCCW);
+        mesh.Normals.Add(normal);
+
+        int fourthIndex = firstIndex + 3;
+        mesh.Positions.Add(fourthCCW);
+        mesh.Normals.Add(normal);
+
+        mesh.TriangleIndices.Add(firstIndex);
+        mesh.TriangleIndices.Add(secondIndex);
+        mesh.TriangleIndices.Add(thirdIndex);
+
+        mesh.TriangleIndices.Add(firstIndex);
+        mesh.TriangleIndices.Add(thirdIndex);
+        mesh.TriangleIndices.Add(fourthIndex);
     }
 
     private static void AddTriangle(
