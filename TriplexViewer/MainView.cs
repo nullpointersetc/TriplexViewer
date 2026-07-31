@@ -243,8 +243,10 @@ public class MainWindow : Window
 
         var sideWindow = new MeshGeometry3D();
         AddQuad(sideWindow,
-            new Point3D(3.01, 1.3, -0.6), new Point3D(3.01, 1.3, 0.4),
-            new Point3D(3.01, 2.1, 0.4), new Point3D(3.01, 2.1, -0.6));
+            firstCCW:new Point3D_t(3.01, 2.1, -0.6),
+            secondCCW:new Point3D_t(3.01, 2.1, 0.4),
+            thirdCCW:new Point3D_t(3.01, 1.3, 0.4),
+            fourthCCW:new Point3D_t(3.01, 1.3, -0.6));
         _sceneGroup.Children.Add(new GeometryModel3D(sideWindow, windowMaterial));
     }
 
