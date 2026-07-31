@@ -14,6 +14,9 @@ using AxisAngleRotation3D_t = System.Windows.Media.Media3D.AxisAngleRotation3D;
 using Transform3DGroup_t = System.Windows.Media.Media3D.Transform3DGroup;
 using Transform3DCollection_t = System.Windows.Media.Media3D.Transform3DCollection;
 using RotateTransform3D_t = System.Windows.Media.Media3D.RotateTransform3D;
+using Model3DGroup_t = System.Windows.Media.Media3D.Model3DGroup;
+using ModelVisual3D_t = System.Windows.Media.Media3D.ModelVisual3D;
+using Camera_t = System.Windows.Media.Media3D.Camera;
 
 using Point3D_t = System.Windows.Media.Media3D.Point3D;
 using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
@@ -36,11 +39,10 @@ public class MainWindow : System.Windows.Window
     private readonly Viewport3D _viewport;
     private readonly PerspectiveCamera_t _camera;
 
-    private readonly Model3DGroup _sceneGroup = new();
     private readonly AxisAngleRotation3D_t _yawRotation
-        = new(new Vector3D_t(x:0, y:1, z:0), angle: -20);
+        = new(new Vector3D_t(x: 0, y: 1, z: 0), angle: -20);
     private readonly AxisAngleRotation3D_t _pitchRotation
-        = new(new Vector3D_t(x:1, y:0, z:0), angle: -12);
+        = new(new Vector3D_t(x: 1, y: 0, z: 0), angle: -12);
 
     private Point _lastMousePos;
     private bool _isDragging;
@@ -111,29 +113,12 @@ public class MainWindow : System.Windows.Window
         Canvas.SetTop(sun, 114);
         canvas.Children.Add(sun);
 
-        // 3D viewport
-        _viewport = new Viewport3D();
-        root.Children.Add(_viewport);
-
-        _viewport.MouseLeftButtonDown += Viewport_MouseLeftButtonDown;
-        _viewport.MouseLeftButtonUp += Viewport_MouseLeftButtonUp;
-        _viewport.MouseMove += Viewport_MouseMove;
-        _viewport.MouseWheel += Viewport_MouseWheel;
-
-        // Camera
         _camera = NewPerspectiveCamera();
-        _viewport.Camera = _camera;
 
-        // Build 3D scene
-        BuildScene();
+        _viewport = NewViewport(_camera,
+            pitch: _pitchRotation, yaw: _yawRotation);
 
-        var modelVisual = new ModelVisual3D
-        {
-            Content = _sceneGroup,
-            Transform = NewTransform3DGroup(
-                pitch: _pitchRotation, yaw: _yawRotation)
-        };
-        _viewport.Children.Add(modelVisual);
+        root.Children.Add(_viewport);
 
         // Camera orbit setup
         var camPos = _camera.Position;
@@ -164,6 +149,29 @@ public class MainWindow : System.Windows.Window
             FieldOfView = 45
         };
 
+    private Viewport3D NewViewport(Camera_t camera,
+        AxisAngleRotation3D_t pitch,
+        AxisAngleRotation3D_t yaw)
+    {
+        Viewport3D viewport = new()
+        {
+            Camera = camera
+        };
+
+        viewport.MouseLeftButtonDown += Viewport_MouseLeftButtonDown;
+        viewport.MouseLeftButtonUp += Viewport_MouseLeftButtonUp;
+        viewport.MouseMove += Viewport_MouseMove;
+        viewport.MouseWheel += Viewport_MouseWheel;
+
+        viewport.Children.Add(new ModelVisual3D_t
+        {
+            Content = BuildScene(),
+            Transform = NewTransform3DGroup(pitch: pitch, yaw: yaw)
+        });
+
+        return viewport;
+    }
+
     private static Transform3DGroup_t NewTransform3DGroup(
         AxisAngleRotation3D_t pitch,
         AxisAngleRotation3D_t yaw)
@@ -176,8 +184,10 @@ public class MainWindow : System.Windows.Window
             }
         };
 
-    private void BuildScene()
+    private Model3DGroup_t BuildScene()
     {
+        Model3DGroup_t _sceneGroup = new();
+
         // --- Lighting: warm directional "sun" plus cool ambient/fill light ---
         _sceneGroup.Children.Add(new AmbientLight(Color.FromRgb(70, 80, 100)));
         _sceneGroup.Children.Add(new DirectionalLight(
@@ -268,6 +278,8 @@ public class MainWindow : System.Windows.Window
             thirdCCW: new Point3D_t(3.01, 1.3, 0.4),
             fourthCCW: new Point3D_t(3.01, 1.3, -0.6));
         _sceneGroup.Children.Add(new GeometryModel3D(sideWindow, windowMaterial));
+
+        return _sceneGroup;
     }
 
     // --- Mesh-building helpers -------------------------------------------------
