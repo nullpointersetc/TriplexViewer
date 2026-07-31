@@ -192,8 +192,20 @@ public class MainWindow : Window
 
         AddQuad(roofMesh, ridgeLeft, eaveLeftFront, eaveRightFront, ridgeRight);   // sun-facing slope
         AddQuad(roofMesh, ridgeRight, eaveRightBack, eaveLeftBack, ridgeLeft);      // back slope
-        AddTriangle(roofMesh, new Point3D(-3, 3, -2), new Point3D(-3, 3, 2), new Point3D(-3, 5, 0)); // left gable
-        AddTriangle(roofMesh, new Point3D(3, 3, 2), new Point3D(3, 3, -2), new Point3D(3, 5, 0));    // right gable
+
+        #region "Left gable"
+        AddTriangle(roofMesh,
+            firstCCW: new Point3D_t(x: -3, y: 3, z: -2),
+            secondCCW: new Point3D_t(x: -3, y: 3, z: 2),
+            thirdCCW: new Point3D_t(x: -3, y: 5, z: 0));
+        #endregion
+
+        #region "Right gable"
+        AddTriangle(roofMesh,
+            firstCCW: new Point3D_t(x: 3, y: 3, z: 2),
+            secondCCW: new Point3D_t(x: 3, y: 3, z: -2),
+            thirdCCW: new Point3D_t(x: 3, y: 5, z: 0));
+        #endregion
 
         _sceneGroup.Children.Add(new GeometryModel3D(
             roofMesh, new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(139, 58, 45)))));
