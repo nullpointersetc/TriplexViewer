@@ -11,6 +11,7 @@ using System.Windows.Shapes;
 
 using Point3D_t = System.Windows.Media.Media3D.Point3D;
 using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
+using MeshGeometry3D_t = System.Windows.Media.Media3D.MeshGeometry3D;
 
 public class MainView : System.Windows.Application
 {
@@ -256,19 +257,27 @@ public class MainWindow : Window
         mesh.TriangleIndices.Add(i + 3);
     }
 
-    private static void AddTriangle(MeshGeometry3D mesh, Point3D p0, Point3D p1, Point3D p2)
+    private static void AddTriangle(
+        MeshGeometry3D_t mesh, Point3D_t firstCCW,
+        Point3D_t secondCCW, Point3D_t thirdCCW)
     {
-        int i = mesh.Positions.Count;
-        mesh.Positions.Add(p0);
-        mesh.Positions.Add(p1);
-        mesh.Positions.Add(p2);
+        Vector3D_t normal = Normal(firstCCW, secondCCW, thirdCCW);
 
-        var normal = Normal(firstCCW: p0, secondCCW: p1, thirdCCW: p2);
-        for (int n = 0; n < 3; n++) mesh.Normals.Add(normal);
+        int firstIndex = mesh.Positions.Count;
+        mesh.Positions.Add(firstCCW);
+        mesh.Normals.Add(normal);
 
-        mesh.TriangleIndices.Add(i);
-        mesh.TriangleIndices.Add(i + 1);
-        mesh.TriangleIndices.Add(i + 2);
+        int secondIndex = firstIndex + 1;
+        mesh.Positions.Add(secondCCW);
+        mesh.Normals.Add(normal);
+
+        int thirdIndex = firstIndex + 2;
+        mesh.Positions.Add(thirdCCW);
+        mesh.Normals.Add(normal);
+
+        mesh.TriangleIndices.Add(firstIndex);
+        mesh.TriangleIndices.Add(secondIndex);
+        mesh.TriangleIndices.Add(thirdIndex);
     }
 
     private static Vector3D_t Normal(
