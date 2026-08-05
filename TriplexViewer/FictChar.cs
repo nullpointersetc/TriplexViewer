@@ -113,40 +113,36 @@ public sealed class FictionalCharacter
         myDiffuseBrush = new SolidColorBrush_t(myDiffuseColor);
         myDiffuseMaterial = new DiffuseMaterial_t(myDiffuseBrush);
 
+        Point3D_t firstCCW1 = new(x: West(25.0), y: Up(10.0), z: North(5.0));
+        Point3D_t secondCCW1 = new(x: East(25.0), y: Up(8.0), z: North(5.0));
+        Point3D_t thirdCCW1 = new(x: East(25.0), y: Up(8.0), z: South(17.0));
 
-        Point3D_t firstCCW1 = new(x: 25, y: 10, z: -5);
-        Point3D_t secondCCW1 = new(x: -25, y: 8, z: -5);
-        Point3D_t thirdCCW1 = new(x: -25, y: 8, z: 17);
-
-        Vector3D_t v1 = secondCCW1 - firstCCW1;
-        Vector3D_t v2 = thirdCCW1 - firstCCW1;
-        Vector3D_t n = Vector3D_t.CrossProduct(v1, v2);
-        n.Normalize();
+        Point3D_t fourthCCW1 = new(x: East(25.0), y: Up(20.0), z: North(5.0));
+        Point3D_t fifthCCW1 = secondCCW1;
+        Point3D_t sixthCCW1 = firstCCW1;
 
         myMeshGeometry = new MeshGeometry3D_t
         {
-            Positions = [firstCCW1, secondCCW1, thirdCCW1],
-            Normals = [n, n, n]
+            Positions = [firstCCW1, secondCCW1, thirdCCW1,
+                fourthCCW1, fifthCCW1, sixthCCW1],
         };
 
         GeometryModel3D_t myModel1 = new(myMeshGeometry, myDiffuseMaterial);
 
-        Vector3D_t n2 = Vector3D_t.CrossProduct(v2, v1);
-        n2.Normalize();
-
-        MeshGeometry3D_t meshGeo2 = new()
-        {
-            Positions = [firstCCW1, thirdCCW1, secondCCW1],
-            Normals = [n2, n2, n2]
-        };
-
-        GeometryModel3D_t myModel2 = new (meshGeo2, myDiffuseMaterial);
-
         myModelGroup = new Model3DGroup_t
         {
-            Children = [myModel1, myModel2]
+            Children = [myModel1]
         };
     }
+
+    private static double East(double x) => x;
+    private static double West(double x) => -x;
+    private static double South(double z) => z;
+    private static double North(double z) => -z;
+    private static double Up(double y) => y;
+    #if false
+    private static double Down(double y) => -y;
+    #endif
 
     public Model3D_t Model3D { get => myModelGroup; }
 
