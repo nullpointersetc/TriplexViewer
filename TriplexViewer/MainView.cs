@@ -17,6 +17,12 @@ using RotateTransform3D_t = System.Windows.Media.Media3D.RotateTransform3D;
 using Model3DGroup_t = System.Windows.Media.Media3D.Model3DGroup;
 using ModelVisual3D_t = System.Windows.Media.Media3D.ModelVisual3D;
 using Camera_t = System.Windows.Media.Media3D.Camera;
+using GeometryModel3D_t = System.Windows.Media.Media3D.GeometryModel3D;
+using MaterialGroup_t = System.Windows.Media.Media3D.MaterialGroup;
+using DiffuseMaterial_t = System.Windows.Media.Media3D.DiffuseMaterial;
+using SpecularMaterial_t = System.Windows.Media.Media3D.SpecularMaterial;
+using SolidColorBrush_t = System.Windows.Media.SolidColorBrush;
+using Color_t = System.Windows.Media.Color;
 
 using Point3D_t = System.Windows.Media.Media3D.Point3D;
 using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
@@ -113,6 +119,8 @@ public class MainWindow : System.Windows.Window
         Canvas.SetTop(sun, 114);
         canvas.Children.Add(sun);
 
+        myCharacter = new FictionalCharacter();
+
         _camera = NewPerspectiveCamera();
 
         _viewport = NewViewport(_camera,
@@ -143,8 +151,8 @@ public class MainWindow : System.Windows.Window
     private static PerspectiveCamera_t NewPerspectiveCamera()
         => new()
         {
-            Position = new Point3D_t(x: 9, y: 6, z: 11),
-            LookDirection = new Vector3D_t(x: -9, y: -4, z: -11),
+            Position = new Point3D_t(x: 49, y: 6, z: 11),
+            LookDirection = new Vector3D_t(x: -49, y: -4, z: -11),
             UpDirection = new Vector3D_t(x: 0, y: 1, z: 0),
             FieldOfView = 45
         };
@@ -165,7 +173,7 @@ public class MainWindow : System.Windows.Window
 
         viewport.Children.Add(new ModelVisual3D_t
         {
-            Content = BuildScene(),
+            Content = BuildScene(myCharacter),
             Transform = NewTransform3DGroup(pitch: pitch, yaw: yaw)
         });
 
@@ -184,7 +192,8 @@ public class MainWindow : System.Windows.Window
             }
         };
 
-    private Model3DGroup_t BuildScene()
+    private static Model3DGroup_t BuildScene(
+        FictionalCharacter fchar)
     {
         Model3DGroup_t _sceneGroup = new();
 
@@ -202,6 +211,8 @@ public class MainWindow : System.Windows.Window
             new Point3D(20, -0.01, 20), new Point3D(20, -0.01, -20));
         _sceneGroup.Children.Add(new GeometryModel3D(
             groundMesh, new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(94, 145, 73)))));
+
+        _sceneGroup.Children.Add(fchar.Model3D);
 
         // --- Walls (main house box) ---
         var wallMesh = new MeshGeometry3D();
@@ -400,5 +411,7 @@ public class MainWindow : System.Windows.Window
         _cameraDistance = Math.Max(5, Math.Min(35, _cameraDistance - e.Delta * 0.01));
         _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
     }
+
+    private readonly FictionalCharacter myCharacter;
 }
 #endregion "MainView.cs"
