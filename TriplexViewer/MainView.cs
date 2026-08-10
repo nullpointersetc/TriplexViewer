@@ -23,6 +23,13 @@ using DiffuseMaterial_t = System.Windows.Media.Media3D.DiffuseMaterial;
 using SpecularMaterial_t = System.Windows.Media.Media3D.SpecularMaterial;
 using SolidColorBrush_t = System.Windows.Media.SolidColorBrush;
 using Color_t = System.Windows.Media.Color;
+using Button_t = System.Windows.Controls.Button;
+using RoutedEventArgs_t = System.Windows.RoutedEventArgs;
+using RoutedEventHandler_t = System.Windows.RoutedEventHandler;
+
+using ToolBar_t = System.Windows.Controls.ToolBar;
+using VerticalAlignment_t = System.Windows.VerticalAlignment;
+using HorizontalAlignment_t = System.Windows.HorizontalAlignment;
 
 using Point3D_t = System.Windows.Media.Media3D.Point3D;
 using Vector3D_t = System.Windows.Media.Media3D.Vector3D;
@@ -134,26 +141,16 @@ public class MainWindow : System.Windows.Window
         _cameraDistance = _cameraDirection.Length;
         _cameraDirection.Normalize();
 
-        // Bottom text
-        var hint = new TextBlock
-        {
-            Text = "Drag to rotate  ?  Scroll to zoom",
-            Foreground = new SolidColorBrush(Color.FromArgb(0x88, 0, 0, 0)),
-            FontSize = 13,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(0, 0, 0, 14)
-        };
-        root.Children.Add(hint);
+        root.Children.Add(NewCameraControlBar());
     }
 
 
     private static PerspectiveCamera_t NewPerspectiveCamera()
         => new()
         {
-            Position = new Point3D_t(x: 49, y: 6, z: 11),
-            LookDirection = new Vector3D_t(x: -49, y: -4, z: -11),
-            UpDirection = new Vector3D_t(x: 0, y: 1, z: 0),
+            Position = new Point3D_t(x: 0.0, y: 20.0, z: 30.0),
+            LookDirection = new Vector3D_t(x: 0.0, y: -20.0, z: -30.0),
+            UpDirection = new Vector3D_t(x: 0.0, y: 1.0, z: 0.0),
             FieldOfView = 45
         };
 
@@ -409,6 +406,115 @@ public class MainWindow : System.Windows.Window
     private void Viewport_MouseWheel(object sender, MouseWheelEventArgs e)
     {
         _cameraDistance = Math.Max(5, Math.Min(35, _cameraDistance - e.Delta * 0.01));
+        _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
+    }
+
+
+    private ToolBar_t NewCameraControlBar()
+    {
+        ToolBar_t bar = new()
+        {
+            VerticalAlignment = VerticalAlignment_t.Bottom,
+            HorizontalAlignment = HorizontalAlignment_t.Center
+        };
+
+        bar.Items.Add(NewLeftYawButton());
+        bar.Items.Add(NewRightYawButton());
+        bar.Items.Add(NewPitchUpButton());
+        bar.Items.Add(NewPitchDownButton());
+        bar.Items.Add(NewCloseUpButton());
+        bar.Items.Add(NewPullOutButton());
+        return bar;
+    }
+
+    private Button_t NewLeftYawButton()
+    {
+        Button_t button = new() { Content = "Yaw left" };
+        button.Click += new RoutedEventHandler_t(OnLeftYawButtonClicked);
+        return button;
+    }
+
+
+    private void OnLeftYawButtonClicked(
+        object? s, RoutedEventArgs_t e)
+    {
+        _yawRotation.Angle += 60.0;
+    }
+
+
+    private Button_t NewRightYawButton()
+    {
+        Button_t button = new() { Content = "Yaw right" };
+        button.Click += new RoutedEventHandler_t(OnRightYawButtonClicked);
+        return button;
+    }
+
+
+    private void OnRightYawButtonClicked(
+        object? s, RoutedEventArgs_t e)
+    {
+        _yawRotation.Angle -= 60.0;
+    }
+
+
+    private Button_t NewPitchUpButton()
+    {
+        Button_t button = new() { Content = "Pitch up" };
+        button.Click += new RoutedEventHandler_t(OnPitchUpButtonClicked);
+        return button;
+    }
+
+
+    private void OnPitchUpButtonClicked(
+        object? s, RoutedEventArgs_t e)
+    {
+        _pitchRotation.Angle += 22.5;
+    }
+
+
+    private Button_t NewPitchDownButton()
+    {
+        Button button = new() { Content = "Pitch down" };
+        button.Click += new RoutedEventHandler_t(OnPitchDownButtonClicked);
+        return button;
+    }
+
+
+    private void OnPitchDownButtonClicked(
+        object? s, RoutedEventArgs_t e)
+    {
+        _pitchRotation.Angle -= 22.5;
+    }
+
+
+    private Button_t NewCloseUpButton()
+    {
+        Button_t button = new() { Content = "Close in" };
+        button.Click += new RoutedEventHandler_t(OnCloseUpButtonClicked);
+        return button;
+    }
+
+
+    private void OnCloseUpButtonClicked(
+        object? s, RoutedEventArgs_t e)
+    {
+        _cameraDistance = Math.Max(5.0, _cameraDistance - 5.0);
+        _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
+    }
+
+
+    private Button_t NewPullOutButton()
+    {
+        Button_t button=new () { Content="Pull out"};
+        button.Click += new RoutedEventHandler_t(OnPullOutButtonClicked);
+        return button;
+    }
+
+
+    private void OnPullOutButtonClicked(
+        object? s, RoutedEventArgs_t e)
+    {
+        _cameraDistance = Math.Min(50.0, _cameraDistance + 5.0);
         _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
     }
 
