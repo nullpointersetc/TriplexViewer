@@ -50,17 +50,11 @@ public class MainView : System.Windows.Application
 public class MainWindow : System.Windows.Window
 {
     private readonly Viewport3D _viewport;
-    private readonly PerspectiveCamera_t _camera;
 
-    private readonly AxisAngleRotation3D_t _yawRotation
-        = new(new Vector3D_t(x: 0, y: 1, z: 0), angle: -20);
-    private readonly AxisAngleRotation3D_t _pitchRotation
-        = new(new Vector3D_t(x: 1, y: 0, z: 0), angle: -12);
+    private int _cameraYaw;
+    private int _cameraPitch;
+    private int _cameraDist;
 
-    private Point _lastMousePos;
-    private bool _isDragging;
-    private double _cameraDistance;
-    private Vector3D _cameraDirection;
     private readonly Point3D _lookAt = new(0, 2, 0);
 
     public MainWindow()
@@ -128,50 +122,69 @@ public class MainWindow : System.Windows.Window
 
         myCharacter = new FictionalCharacter();
 
-        _camera = NewPerspectiveCamera();
+        _cameraYaw = 0;
+        _cameraPitch = 0;
+        _cameraDist = 0;
 
-        _viewport = NewViewport(_camera,
-            pitch: _pitchRotation, yaw: _yawRotation);
+        _viewport = NewViewport(NewPerspectiveCamera3(
+            _cameraYaw, _cameraPitch, _cameraDist));
 
         root.Children.Add(_viewport);
-
-        // Camera orbit setup
-        var camPos = _camera.Position;
-        _cameraDirection = _lookAt - camPos;
-        _cameraDistance = _cameraDirection.Length;
-        _cameraDirection.Normalize();
 
         root.Children.Add(NewCameraControlBar());
     }
 
 
-    private static PerspectiveCamera_t NewPerspectiveCamera()
+    private static PerspectiveCamera_t NewPerspectiveCamera3(
+        int yaw, int pitch, int dist)
         => new()
         {
-            Position = new Point3D_t(x: 0.0, y: 20.0, z: 30.0),
-            LookDirection = new Vector3D_t(x: 0.0, y: -20.0, z: -30.0),
+            Position = new Point3D_t(
+                x: FixedDistance(dist) *
+                    double.Sin(FixedYaw(yaw)) * double.Cos(FixedPitch(pitch)),
+                y: FixedDistance(dist) * double.Sin(FixedPitch(pitch)),
+                z: FixedDistance(dist) *
+                    double.Cos(FixedYaw(yaw)) * double.Cos(FixedPitch(pitch))),
+            LookDirection = new Vector3D_t(
+                x: (-FixedDistance(dist)) *
+                    double.Sin(FixedYaw(yaw)) * double.Cos(FixedPitch(pitch)),
+                y: (-FixedDistance(dist)) * double.Sin(FixedPitch(pitch)),
+                z: (-FixedDistance(dist)) *
+                    double.Cos(FixedYaw(yaw)) * double.Cos(FixedPitch(pitch))),
             UpDirection = new Vector3D_t(x: 0.0, y: 1.0, z: 0.0),
             FieldOfView = 45
         };
 
-    private Viewport3D NewViewport(Camera_t camera,
-        AxisAngleRotation3D_t pitch,
-        AxisAngleRotation3D_t yaw)
+    private static double FixedYaw(int yaw)
+        => yaw <= -4 ? -4.0
+            : yaw == -3 ? -3.0
+            : yaw == -2 ? -2.0
+            : yaw == -1 ? -1.0
+            : yaw == 0 ? 0.0
+            : yaw == 1 ? 1.0
+            : yaw == 2 ? 2.0
+            : yaw == 3 ? 3.0 : 4.0;
+
+    private static double FixedPitch(int pitch)
+        => pitch <= -1 ? -0.5
+            : pitch == 0 ? 0.0
+            : pitch == 1 ? 0.5
+            : pitch == 2 ? 1.0 : 1.5;
+
+    private static double FixedDistance(int distance)
+        => distance < 0 ? 20
+            : distance == 0 ? 50 : 100;
+
+    private Viewport3D NewViewport(Camera_t camera)
     {
         Viewport3D viewport = new()
         {
             Camera = camera
         };
 
-        viewport.MouseLeftButtonDown += Viewport_MouseLeftButtonDown;
-        viewport.MouseLeftButtonUp += Viewport_MouseLeftButtonUp;
-        viewport.MouseMove += Viewport_MouseMove;
-        viewport.MouseWheel += Viewport_MouseWheel;
-
         viewport.Children.Add(new ModelVisual3D_t
         {
             Content = BuildScene(myCharacter),
-            Transform = NewTransform3DGroup(pitch: pitch, yaw: yaw)
         });
 
         return viewport;
@@ -377,38 +390,6 @@ public class MainWindow : System.Windows.Window
         AddQuad(mesh, e, h, g, f); // top    (+y)
     }
 
-    // Mouse handlers (copied exactly from your code-behind)
-    private void Viewport_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        _isDragging = true;
-        _lastMousePos = e.GetPosition(_viewport);
-        _viewport.CaptureMouse();
-    }
-
-    private void Viewport_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-    {
-        _isDragging = false;
-        _viewport.ReleaseMouseCapture();
-    }
-
-    private void Viewport_MouseMove(object sender, MouseEventArgs e)
-    {
-        if (!_isDragging) return;
-
-        var pos = e.GetPosition(_viewport);
-        var delta = pos - _lastMousePos;
-        _lastMousePos = pos;
-
-        _yawRotation.Angle -= delta.X * 0.4;
-        _pitchRotation.Angle = Math.Max(-80, Math.Min(80, _pitchRotation.Angle - delta.Y * 0.4));
-    }
-
-    private void Viewport_MouseWheel(object sender, MouseWheelEventArgs e)
-    {
-        _cameraDistance = Math.Max(5, Math.Min(35, _cameraDistance - e.Delta * 0.01));
-        _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
-    }
-
 
     private ToolBar_t NewCameraControlBar()
     {
@@ -438,7 +419,8 @@ public class MainWindow : System.Windows.Window
     private void OnLeftYawButtonClicked(
         object? s, RoutedEventArgs_t e)
     {
-        _yawRotation.Angle += 60.0;
+        _viewport.Camera = NewPerspectiveCamera3(
+            --_cameraYaw, _cameraPitch, _cameraDist);
     }
 
 
@@ -453,7 +435,8 @@ public class MainWindow : System.Windows.Window
     private void OnRightYawButtonClicked(
         object? s, RoutedEventArgs_t e)
     {
-        _yawRotation.Angle -= 60.0;
+        _viewport.Camera = NewPerspectiveCamera3(
+            ++_cameraYaw, _cameraPitch, _cameraDist);
     }
 
 
@@ -468,7 +451,8 @@ public class MainWindow : System.Windows.Window
     private void OnPitchUpButtonClicked(
         object? s, RoutedEventArgs_t e)
     {
-        _pitchRotation.Angle += 22.5;
+        _viewport.Camera = NewPerspectiveCamera3(
+            _cameraYaw, ++_cameraPitch, _cameraDist);
     }
 
 
@@ -483,7 +467,8 @@ public class MainWindow : System.Windows.Window
     private void OnPitchDownButtonClicked(
         object? s, RoutedEventArgs_t e)
     {
-        _pitchRotation.Angle -= 22.5;
+        _viewport.Camera = NewPerspectiveCamera3(
+            _cameraYaw, --_cameraPitch, _cameraDist);
     }
 
 
@@ -498,14 +483,14 @@ public class MainWindow : System.Windows.Window
     private void OnCloseUpButtonClicked(
         object? s, RoutedEventArgs_t e)
     {
-        _cameraDistance = Math.Max(5.0, _cameraDistance - 5.0);
-        _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
+        _viewport.Camera = NewPerspectiveCamera3(
+            _cameraYaw, _cameraPitch, --_cameraDist);
     }
 
 
     private Button_t NewPullOutButton()
     {
-        Button_t button=new () { Content="Pull out"};
+        Button_t button = new() { Content = "Pull out" };
         button.Click += new RoutedEventHandler_t(OnPullOutButtonClicked);
         return button;
     }
@@ -514,8 +499,8 @@ public class MainWindow : System.Windows.Window
     private void OnPullOutButtonClicked(
         object? s, RoutedEventArgs_t e)
     {
-        _cameraDistance = Math.Min(50.0, _cameraDistance + 5.0);
-        _camera.Position = _lookAt - _cameraDirection * _cameraDistance;
+        _viewport.Camera = NewPerspectiveCamera3(
+            _cameraYaw, _cameraPitch, ++_cameraDist);
     }
 
     private readonly FictionalCharacter myCharacter;
